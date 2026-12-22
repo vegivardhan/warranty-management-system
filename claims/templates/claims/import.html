@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Import data</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;background:#f6f4ef;color:#1f2a2e;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#0f3d3a;color:#fff;padding:16px 22px}header a{color:#8fc9c1}h1{margin:6px 0 0;font-size:22px}
+main{max-width:820px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #e4e0d6;border-radius:14px;padding:18px;margin-bottom:16px}
+select,input[type=file],button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #cfcac0;background:#fff}
+button.go{background:#0f766e;color:#fff;border:0;cursor:pointer;font-weight:600}
+.ok{color:#0f766e}.bad{color:#be3a34}code{background:#f0ede6;padding:1px 5px;border-radius:4px}li{margin:3px 0}
+</style></head><body>
+<header><a href="/">&larr; Dashboard</a><h1>Import data</h1></header>
+<main>
+<div class="card"><b>Upload in this order:</b> 1. Dealers, 2. Vehicle sales, 3. Claims. Claims and sales point to a dealer code, so dealers must exist first.
+<ul>
+{% for k, label in kinds %}<li>{{ label }}: <a href="{% url 'import_template' k %}">download the template</a></li>{% endfor %}
+</ul>
+Files can be <code>.xlsx</code> (first sheet) or <code>.csv</code>. Dates as DD-MM-YYYY. Yes/No columns accept Yes, No, Y, N. Uploading the same claim number again updates that claim instead of duplicating it.</div>
+<div class="card"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+<p><select name="kind">{% for k, label in kinds %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select>
+<input type="file" name="file" accept=".xlsx,.xlsm,.csv"> <button class="go">Upload</button></p></form></div>
+{% if result %}<div class="card">
+{% if result.fatal %}<b class="bad">Could not import:</b> {{ result.fatal }}
+{% else %}<b class="ok">Done.</b> {{ result.created }} added, {{ result.updated }} updated, {{ result.error_count }} rows skipped.
+{% if result.errors %}<p><b class="bad">Rows with problems (fix these and upload again):</b></p><ul>{% for e in result.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+{% if result.error_count > 30 %}<p>Showing the first 30.</p>{% endif %}{% endif %}{% endif %}
+</div>{% endif %}
+</main></body></html>
